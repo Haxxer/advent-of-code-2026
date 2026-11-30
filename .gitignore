@@ -1,0 +1,14 @@
+# Puzzle inputs and text (not redistributable)
+input*.txt
+example*.txt
+puzzle*.md
+.session
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
