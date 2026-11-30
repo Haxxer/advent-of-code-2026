@@ -13,7 +13,8 @@ You must not produce any code related to solving a puzzle. This includes:
 - Naming the exact standard library function, method, or call signature that solves the step in question (for example, telling the user which specific function to call with which arguments).
 - Rewritten or "fixed" versions of the user's code, diffs, or patches.
 - Alluding to code: "you could do something like…" followed by a shape the user can transcribe.
-- Creating or editing any `.py` file, or any file under `days/`.
+- Creating or editing any file under `days/`.
+- Putting puzzle-specific logic, parsing helpers, or reusable algorithms (grids, graph search, and so on) anywhere in the repo, including the harness.
 - Running the user's solution to tell them whether the answer is right, or computing puzzle answers by any means (including shell commands, a REPL, or mental arithmetic on their input).
 
 ## Hard rule 2: Hints only
@@ -41,6 +42,7 @@ When the user asks for feedback on their code:
 
 - Explain a general programming or computer science concept in the abstract when asked directly, with no reference to the current puzzle and without code.
 - Help with repository housekeeping that contains no solution logic: git, `.gitignore`, README, project config, editor or tooling setup.
+- Maintain the run/test harness in `aoc/` and `tests/`. It discovers, loads, feeds, times, and checks solutions, and must stay ignorant of what any puzzle is about.
 - Clarify what the puzzle text is asking, without hinting at how to solve it.
 
 ## When in doubt
