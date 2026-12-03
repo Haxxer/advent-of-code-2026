@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 
 from aoc import fetch
 from aoc.days import discover
+from aoc.new import scaffold
 from aoc.runner import Status, run_day
 
 STUB = """
@@ -56,6 +57,26 @@ def test_run_day_missing_file_and_parts(tmp_path):
     assert run_day(day, "nope") is None
     p1, p2 = run_day(day, "example")
     assert p1.status is Status.MISSING and p2.status is Status.MISSING
+
+
+def test_scaffold_creates_runnable_day_and_keeps_existing_files(tmp_path):
+    folder = tmp_path / "04"
+    folder.mkdir()
+    (folder / "solution.py").write_text("def part1(data):\n    return 7\n")
+
+    created = scaffold(4, tmp_path, fetch=False)
+
+    assert sorted(p.name for p in created) == ["answers.toml", "example.txt"]
+    assert "return 7" in (folder / "solution.py").read_text()
+    (day,) = discover(tmp_path)
+    assert day.expected() == {"example": {}, "input": {}}
+    assert scaffold(4, tmp_path, fetch=False) == []
+
+
+def test_scaffold_stub_counts_as_not_implemented(tmp_path):
+    scaffold(5, tmp_path, fetch=False)
+    (day,) = discover(tmp_path)
+    assert [r.status for r in run_day(day, "example")] == [Status.MISSING, Status.MISSING]
 
 
 def test_unlock_time():

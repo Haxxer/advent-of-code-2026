@@ -13,6 +13,16 @@ python3 -m venv .venv
 
 To download inputs automatically, put your adventofcode.com `session` cookie in a `.session` file at the repo root, or in the `AOC_SESSION` environment variable. The harness downloads each input once, after the puzzle unlocks, and never again.
 
+## Starting a day
+
+```sh
+.venv/bin/python -m aoc.new            # today's puzzle
+.venv/bin/python -m aoc.new 4          # day 4
+.venv/bin/python -m aoc.new 4 --no-fetch
+```
+
+Creates `days/NN/` with a `solution.py` stub, an `answers.toml` template and an empty `example.txt`, and downloads `input.txt` if the day has unlocked. Existing files are left untouched, so it is safe to rerun later to pick up the input.
+
 ## Layout
 
 ```
