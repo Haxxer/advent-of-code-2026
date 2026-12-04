@@ -7,7 +7,7 @@ from pathlib import Path
 
 from aoc import YEAR
 from aoc.days import DAYS_DIR, ROOT, Day, day_dir
-from aoc.fetch import UNLOCK_TZ, ensure_input
+from aoc.fetch import UNLOCK_TZ, ensure_input, ensure_puzzle
 
 SOLUTION_STUB = '''\
 def part1(data):
@@ -36,7 +36,8 @@ TEMPLATES = {
 
 
 def scaffold(number: int, days_dir: Path = DAYS_DIR, fetch: bool = True) -> list[Path]:
-    """Create any missing files for a day. Existing files are left untouched."""
+    """Create any missing files for a day. Existing files are left untouched,
+    except puzzle.md, which is downloaded again until it includes part two."""
     day = Day(number, day_dir(number, days_dir))
     day.path.mkdir(parents=True, exist_ok=True)
     created = []
@@ -45,9 +46,15 @@ def scaffold(number: int, days_dir: Path = DAYS_DIR, fetch: bool = True) -> list
         if not path.exists():
             path.write_text(content)
             created.append(path)
+    if not fetch:
+        return created
     had_input = day.data_path("input").is_file()
-    if fetch and not had_input and ensure_input(day) is not None:
+    if not had_input and ensure_input(day) is not None:
         created.append(day.data_path("input"))
+    puzzle = day.path / "puzzle.md"
+    before = puzzle.read_text() if puzzle.is_file() else None
+    if ensure_puzzle(day) is not None and puzzle.read_text() != before:
+        created.append(puzzle)
     return created
 
 
@@ -59,7 +66,7 @@ def _today() -> int | None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m aoc.new", description="Create the files for a day.")
     parser.add_argument("day", nargs="?", type=int, help="day number (default: today's puzzle)")
-    parser.add_argument("--no-fetch", action="store_true", help="don't download input.txt")
+    parser.add_argument("--no-fetch", action="store_true", help="don't download input.txt or puzzle.md")
     args = parser.parse_args(argv)
 
     number = args.day if args.day is not None else _today()
@@ -72,7 +79,8 @@ def main(argv: list[str] | None = None) -> int:
     folder = day_dir(number).relative_to(ROOT)
     if created:
         for path in created:
-            print(f"Created {path.relative_to(ROOT)}")
+            if path.name in TEMPLATES:
+                print(f"Created {path.relative_to(ROOT)}")
     else:
         print(f"{folder} already has everything")
     return 0

@@ -21,7 +21,7 @@ To download inputs automatically, put your adventofcode.com `session` cookie in 
 .venv/bin/python -m aoc.new 4 --no-fetch
 ```
 
-Creates `days/NN/` with a `solution.py` stub, an `answers.toml` template and an empty `example.txt`, and downloads `input.txt` if the day has unlocked. Existing files are left untouched, so it is safe to rerun later to pick up the input.
+Creates `days/NN/` with a `solution.py` stub, an `answers.toml` template and an empty `example.txt`. Once the day has unlocked, it also downloads `input.txt` and the puzzle text as `puzzle.md`. Existing files are left untouched, except `puzzle.md`: rerun after solving part 1 to add part 2 to it.
 
 ## Layout
 
@@ -32,6 +32,7 @@ days/
     answers.toml   # expected answers (optional)
     input.txt      # gitignored, downloaded automatically
     example.txt    # gitignored, pasted from the puzzle text
+    puzzle.md      # gitignored, downloaded automatically
 ```
 
 ### Solution contract

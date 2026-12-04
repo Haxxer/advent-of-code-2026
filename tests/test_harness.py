@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from aoc import fetch
 from aoc.days import discover
 from aoc.new import scaffold
+from aoc.puzzle import puzzle_complete, puzzle_to_markdown
 from aoc.runner import Status, run_day
 
 STUB = """
@@ -77,6 +78,46 @@ def test_scaffold_stub_counts_as_not_implemented(tmp_path):
     scaffold(5, tmp_path, fetch=False)
     (day,) = discover(tmp_path)
     assert [r.status for r in run_day(day, "example")] == [Status.MISSING, Status.MISSING]
+
+
+PAGE = """<html><body><main>
+<article class="day-desc"><h2>--- Day 9: Test ---</h2>
+<p>Go <a href="/2026/day/8">back</a> and find the <em>total</em> of <code>abc</code>.</p>
+<pre><code>12
+<em>34</em>
+</code></pre>
+<ul><li>A <code><em>42</em></code> here.</li></ul>
+</article>
+<p>Your puzzle answer was <code>1</code>.</p>
+<article class="day-desc"><h2 id="part2">--- Part Two ---</h2><p>More.</p></article>
+</main></body></html>"""
+
+
+def test_puzzle_to_markdown():
+    assert puzzle_to_markdown(PAGE) == (
+        "## --- Day 9: Test ---\n\n"
+        "Go [back](https://adventofcode.com/2026/day/8) and find the *total* of `abc`.\n\n"
+        "```\n12\n34\n```\n\n"
+        "- A **`42`** here.\n\n"
+        "## --- Part Two ---\n\nMore.\n"
+    )
+    assert puzzle_complete(puzzle_to_markdown(PAGE))
+    assert not puzzle_complete(puzzle_to_markdown(PAGE.split('<article class="day-desc"><h2 id')[0]))
+    assert puzzle_to_markdown("<html></html>") == ""
+
+
+def test_ensure_puzzle_refetches_until_part_two(tmp_path, monkeypatch):
+    make_day(tmp_path, 9)
+    (day,) = discover(tmp_path)
+    (day.path / "puzzle.md").write_text("## --- Day 9 ---\n")
+    calls = []
+    monkeypatch.setattr(fetch, "_download", lambda *a: calls.append(a) or PAGE.encode())
+
+    fetch.ensure_puzzle(day)
+    fetch.ensure_puzzle(day)
+
+    assert len(calls) == 1
+    assert puzzle_complete((day.path / "puzzle.md").read_text())
 
 
 def test_unlock_time():
